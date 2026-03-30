@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isPendingFamily() {
+      return request.resource.data.status == 'pending';
+    }
+
+    // ===============================================================
+    // Collections
+    // ===============================================================
+
+    match /families/{familyId} {
+      // Allow unauthenticated users to create pending requests via public link
+      allow create: if isAuthenticated() || (isPendingFamily() && hasRequiredFields(['headName', 'idNumber', 'phone1', 'memberCount', 'males', 'females', 'currentCamp', 'status', 'createdAt']));
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    match /projects/{projectId} {
+      allow read, write: if isAuthenticated();
+      
+      match /beneficiaries/{beneficiaryId} {
+        allow read, write: if isAuthenticated();
+      }
+    }
+
+    match /workers/{workerId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /worker_logs/{logId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    match /weekly_reports/{reportId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    match /lectures/{lectureId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}
